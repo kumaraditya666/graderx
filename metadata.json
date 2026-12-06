@@ -1,0 +1,6 @@
+{
+  "name": "MarkFlow Grader",
+  "description": "Zero-friction subjective answer and handwritten script grading workspace with rubric generation, multimodal evaluation, and CSV export.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
