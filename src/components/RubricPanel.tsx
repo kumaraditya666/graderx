@@ -17,6 +17,7 @@ import type {
 } from "../types.ts";
 import { processUploadedFile } from "../utils/fileHelpers.ts";
 import { computeBookletTotalMarks } from "../utils/storage.ts";
+import { apiFetch } from "../utils/apiKey.ts";
 
 interface MarksInputProps {
   value: number;
@@ -270,7 +271,7 @@ export function RubricPanel({
         };
       }
 
-      const res = await fetch("/api/rubric/generate", {
+      const res = await apiFetch("/api/rubric/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -330,7 +331,7 @@ export function RubricPanel({
         };
       }
 
-      const res = await fetch("/api/rubric/generate-booklet", {
+      const res = await apiFetch("/api/rubric/generate-booklet", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

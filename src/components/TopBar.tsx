@@ -4,6 +4,7 @@ interface TopBarProps {
   activeView: AppView;
   onSelectView: (view: AppView) => void;
   onNewExam: () => void;
+  onRemoveKey: () => void;
   queueCount: number;
   gradebookCount: number;
 }
@@ -12,6 +13,7 @@ export function TopBar({
   activeView,
   onSelectView,
   onNewExam,
+  onRemoveKey,
   queueCount,
   gradebookCount,
 }: TopBarProps) {
@@ -73,7 +75,14 @@ export function TopBar({
         </nav>
 
         {/* Zone 3: Single primary action */}
-        <div className="shrink-0">
+        <div className="shrink-0 flex items-center gap-2 sm:gap-3">
+          <button
+            type="button"
+            onClick={onRemoveKey}
+            className="h-9 sm:h-10 px-2.5 sm:px-3 text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 rounded-lg"
+          >
+            Remove key
+          </button>
           <button
             type="button"
             onClick={onNewExam}

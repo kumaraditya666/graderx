@@ -24,21 +24,28 @@ export interface AttachmentInput {
 
 export type GradingStrictness = "lenient" | "balanced" | "strict";
 
-function getClient(): GoogleGenAI {
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey || apiKey === "MY_GEMINI_API_KEY") {
-    throw new Error(
-      "GEMINI_API_KEY is not configured. Add it in Settings > Secrets or your host environment variables."
-    );
+function getClient(apiKey: string): GoogleGenAI {
+  // The key arrives with each request and is never stored or logged.
+  if (!apiKey || apiKey.trim().length < 20) {
+    throw new Error("API_KEY_MISSING: Please enter your Gemini API key first.");
   }
   return new GoogleGenAI({
-    apiKey,
+    apiKey: apiKey.trim(),
     httpOptions: {
       headers: {
         "User-Agent": "aistudio-build",
       },
     },
   });
+}
+
+// Cheap call used to confirm a pasted key works.
+export async function checkApiKey(apiKey: string): Promise<void> {
+  const ai = getClient(apiKey);
+  const pager = await ai.models.list();
+  for await (const _m of pager) {
+    break;
+  }
 }
 
 async function withRetry<T>(fn: () => Promise<T>, maxRetries = 2): Promise<T> {
@@ -134,12 +141,13 @@ function reconcileCriteriaSum(
 }
 
 export async function generateRubricFromInput(params: {
+  apiKey: string;
   question?: string;
   totalMarks: number;
   modelAnswer?: string;
   attachment?: AttachmentInput;
 }) {
-  const ai = getClient();
+  const ai = getClient(params.apiKey);
   const totalMarks = Math.max(1, Number(params.totalMarks) || 10);
   if (params.attachment) {
     validateAttachments([params.attachment]);
@@ -259,10 +267,11 @@ export async function generateRubricFromInput(params: {
 }
 
 export async function generateBookletFromInput(params: {
+  apiKey: string;
   paperText?: string;
   attachment?: AttachmentInput;
 }) {
-  const ai = getClient();
+  const ai = getClient(params.apiKey);
   if (params.attachment) {
     validateAttachments([params.attachment]);
   }
@@ -403,6 +412,7 @@ export async function generateBookletFromInput(params: {
 }
 
 export async function gradeStudentSubmission(params: {
+  apiKey: string;
   mode?: "single" | "booklet";
   question: string;
   totalMarks: number;
@@ -416,7 +426,7 @@ export async function gradeStudentSubmission(params: {
   answerText?: string;
   attachments?: AttachmentInput[];
 }) {
-  const ai = getClient();
+  const ai = getClient(params.apiKey);
 
   if (
     !params.answerText?.trim() &&

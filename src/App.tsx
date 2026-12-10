@@ -10,6 +10,8 @@ import {
   X,
 } from "lucide-react";
 import { TopBar } from "./components/TopBar.tsx";
+import { ApiKeyGate } from "./components/ApiKeyGate.tsx";
+import { clearApiKey, apiFetch, useHasApiKey } from "./utils/apiKey.ts";
 import { LandingView } from "./components/LandingView.tsx";
 import { RubricPanel } from "./components/RubricPanel.tsx";
 import { SubmissionPanel } from "./components/SubmissionPanel.tsx";
@@ -55,6 +57,7 @@ interface ToastState {
 }
 
 export default function App() {
+  const hasApiKey = useHasApiKey();
   const [theme, setTheme] = useState<"light" | "dark">(() => {
     try {
       const saved = localStorage.getItem("markflow_theme");
@@ -312,7 +315,7 @@ export default function App() {
     const validCriteria = payload.targetExam.criteria.filter((c) =>
       c.title.trim()
     );
-    const res = await fetch("/api/grade", {
+    const res = await apiFetch("/api/grade", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       signal: payload.signal,
@@ -668,6 +671,10 @@ export default function App() {
   const activeExamHeadline =
     exam.title?.trim() || exam.question?.trim() || "Untitled Assessment";
 
+  if (!hasApiKey) {
+    return <ApiKeyGate />;
+  }
+
   return (
     <MotionConfig reducedMotion="user">
       <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col transition-colors duration-200">
@@ -680,6 +687,7 @@ export default function App() {
             }
           }}
           onNewExam={handleNewExam}
+          onRemoveKey={clearApiKey}
           queueCount={pendingQueueCount}
           gradebookCount={submissions.length}
         />
